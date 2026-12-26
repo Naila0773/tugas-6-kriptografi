@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tugas 6 Kriptografi — CBC dengan Substitusi S-Box</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --accent:#38bdf8;
+    --ok:#22c55e; --warn:#f59e0b; --txt:#e2e8f0; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px; font-family:"Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--txt); line-height:1.6;
+  }
+  h1,h2,h3{color:var(--accent)}
+  .wrap{max-width:960px; margin:0 auto}
+  .card{
+    background:var(--card); border-radius:14px; padding:20px 24px;
+    margin-bottom:20px; border:1px solid #334155;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);
+  }
+  code, .mono{
+    font-family:"Consolas","Courier New",monospace;
+    background:#0b1220; padding:2px 6px; border-radius:5px;
+    color:#7dd3fc; letter-spacing:.5px;
+  }
+  .bin{font-size:1.05rem}
+  table{width:100%; border-collapse:collapse; margin-top:12px}
+  th,td{
+    padding:8px 10px; text-align:center; border-bottom:1px solid #334155;
+    font-family:"Consolas",monospace; font-size:.95rem;
+  }
+  th{background:#0b1220; color:var(--accent)}
+  tr:hover td{background:#243044}
+  .badge{
+    display:inline-block; padding:2px 10px; border-radius:999px;
+    font-size:.8rem; font-weight:600;
+  }
+  .badge-ok{background:rgba(34,197,94,.15); color:var(--ok); border:1px solid var(--ok)}
+  .badge-warn{background:rgba(245,158,11,.15); color:var(--warn); border:1px solid var(--warn)}
+  label{display:block; margin:10px 0 4px; font-size:.9rem; color:var(--muted)}
+  input{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid #334155;
+    background:#0b1220; color:var(--txt); font-family:"Consolas",monospace;
+  }
+  button{
+    margin-top:14px; padding:10px 20px; border:none; border-radius:8px;
+    background:var(--accent); color:#0b1220; font-weight:700; cursor:pointer;
+  }
+  button:hover{background:#7dd3fc}
+  .result{margin-top:14px; padding:12px 14px; background:#0b1220; border-radius:10px}
+  .flex{display:flex; gap:20px; flex-wrap:wrap}
+  .flex > div{flex:1; min-width:200px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Tugas 6 Kriptografi — CBC dengan Substitusi S-Box</h1>
+  <p style="color:var(--muted)">
+    Versi revisi: menggabungkan rekap jawaban PDF (Latihan 1 &amp; Latihan 2)
+    dengan kalkulator CBC berbasis <strong>XOR + S-Box substitusi</strong>,
+    bukan XOR murni dengan kunci.
+  </p>
+
+  <!-- ================= LATIHAN 1 ================= -->
+  <div class="card">
+    <h2>Latihan 1 — Blok 4-bit</h2>
+    <div class="flex">
+      <div>
+        <p><strong>Plaintext (P):</strong> <span class="mono bin">1100 1011 1100 1010</span></p>
+        <p><strong>IV:</strong> <span class="mono">1010</span> &nbsp; <strong>Kunci:</strong> <span class="mono">1100</span></p>
+      </div>
+      <div>
+        <p><strong>S-Box 4-bit (contoh):</strong></p>
+        <p class="mono" style="font-size:.85rem">
+          0→0, 1→E, 2→5, 3→9, 4→C, 5→2, 6→F, 7→A,<br>
+          8→7, 9→4, A→D, B→1, C→B, D→6, E→8, F→3
+        </p>
+      </div>
+    </div>
+
+    <h3>Enkripsi (catatan PDF)</h3>
+    <p class="mono">
+      S1 = 0110, C1 = 0101, C2 = 0100, C3 = 1000, C4 = 1101
+    </p>
+    <p><strong>Ciphertext:</strong> <span class="mono bin">0101 0100 1000 1101</span></p>
+
+    <h3>Dekripsi (catatan PDF)</h3>
+    <p><strong>Hasil:</strong> <span class="mono bin">1100 1011 1100 1010</span>
+      <span class="badge badge-ok">kembali ke plaintext awal</span></p>
+  </div>
+
+  <!-- ================= LATIHAN 2 ================= -->
+  <div class="card">
+    <h2>Latihan 2 — Blok 8-bit / Hex</h2>
+    <div class="flex">
+      <div>
+        <p><strong>Plaintext (P):</strong> <span class="mono">72 8A 68</span>
+           (catatan blok: P1=72, P2=8A, P3=68/6B)</p>
+        <p><strong>IV:</strong> <span class="mono">16</span> (00010110)</p>
+        <p><strong>Kunci:</strong> <span class="mono">3F</span> (00111111)</p>
+      </div>
+      <div>
+        <p><strong>Enkripsi:</strong></p>
+        <p class="mono">B606A4 &nbsp;→&nbsp; 10110110 00000110 10100100</p>
+        <p><strong>Dekripsi:</strong></p>
+        <p class="mono">72 8A 6B &nbsp;→&nbsp; 01110010 10001010 01101011</p>
+      </div>
+    </div>
+    <p style="color:var(--muted); font-size:.9rem">
+      Catatan PDF: terdapat penanda <em>right bit / 1 bit</em> pada proses dekripsi.
+    </p>
+  </div>
+
+  <!-- ================= KALKULATOR ================= -->
+  <div class="card">
+    <h2>Kalkulator Interaktif CBC (XOR + S-Box)</h2>
+    <p style="color:var(--muted); font-size:.9rem">
+      Rumus: <code>Cᵢ = S(Pᵢ ⊕ Cᵢ₋₁)</code> — XOR dengan blok sebelumnya,
+      lalu substitusi melalui S-Box. Bukan XOR langsung dengan kunci.
+    </p>
+
+    <label>Plaintext per blok (pisahkan spasi, 4-bit)</label>
+    <input id="pt" value="1100 1011 1100 1010">
+
+    <label>IV (4-bit)</label>
+    <input id="iv" value="1010">
+
+    <button onclick="hitung()">Hitung CBC</button>
+
+    <div class="result" id="out"></div>
+
+    <h3>Referensi Output di PDF</h3>
+    <p class="mono">0101 0100 1000 1101</p>
+  </div>
+
+  <!-- ================= PERBANDINGAN ================= -->
+  <div class="card">
+    <h2>Ringkasan Perbandingan PDF vs Kalkulator</h2>
+    <table>
+      <thead>
+        <tr><th>Soal</th><th>Proses</th><th>Hasil PDF</th><th>Catatan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Latihan 1</td><td>Enkripsi CBC</td><td class="mono">0101010010001101</td>
+            <td>4 blok biner (IV=1010)</td></tr>
+        <tr><td>Latihan 1</td><td>Dekripsi CBC</td><td class="mono">1100101111001010</td>
+            <td>Mengembalikan plaintext awal</td></tr>
+        <tr><td>Latihan 2</td><td>Enkripsi CBC</td><td class="mono">B606A4</td>
+            <td>Blok catatan 72, 8A, 68/6B</td></tr>
+        <tr><td>Latihan 2</td><td>Dekripsi CBC</td><td class="mono">72 8A 6B</td>
+            <td>Ada catatan right bit / 1 bit</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:14px">
+      <span class="badge badge-warn">Catatan</span>
+      Kalkulator ini memakai <strong>XOR + S-Box</strong>, sehingga hasilnya
+      <em>tidak sama</em> dengan XOR murni dengan kunci. Ini sengaja dibuat
+      agar lebih mendekati langkah PDF (yang memakai tahap S1).
+    </p>
+  </div>
+
+</div>
+
+<script>
+  // S-Box 4-bit: hex -> hex
+  const SBOX = {
+    '0':'0','1':'E','2':'5','3':'9','4':'C','5':'2','6':'F','7':'A',
+    '8':'7','9':'4','A':'D','B':'1','C':'B','D':'6','E':'8','F':'3'
+  };
+
+  function xorBin(a, b){
+    let r = '';
+    for(let i=0;i<a.length;i++) r += (a[i] === b[i]) ? '0' : '1';
+    return r;
+  }
+
+  function binToHex4(b){
+    return parseInt(b,2).toString(16).toUpperCase();
+  }
+
+  function sbox4(bin){
+    const hex = binToHex4(bin);
+    return parseInt(SBOX[hex],16).toString(2).padStart(4,'0');
+  }
+
+  function hitung(){
+    const ptRaw = document.getElementById('pt').value.trim().split(/\s+/);
+    const iv = document.getElementById('iv').value.trim();
+    const out = document.getElementById('out');
+
+    if(iv.length !== 4 || ptRaw.some(b => b.length !== 4)){
+      out.innerHTML = '<span style="color:#f59e0b">⚠ Format salah: tiap blok & IV harus 4-bit.</span>';
+      return;
+    }
+
+    let prev = iv;
+    let rows = '';
+    let cipher = [];
+
+    ptRaw.forEach((p, i) => {
+      const x   = xorBin(p, prev);
+      const s   = sbox4(x);
+      cipher.push(s);
+      rows += `
+        <tr>
+          <td>B${i+1}</td>
+          <td>${p}</td>
+          <td>${prev}</td>
+          <td>${x}</td>
+          <td>${s}</td>
+        </tr>`;
+      prev = s;
+    });
+
+    out.innerHTML = `
+      <p><strong>Ciphertext:</strong> <span class="mono">${cipher.join(' ')}</span></p>
+      <p><strong>HEX:</strong> <span class="mono">${cipher.map(binToHex4).join(' ')}</span></p>
+      <table>
+        <thead>
+          <tr><th>Blok</th><th>Input</th><th>Prev/IV</th><th>XOR</th><th>S-Box</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p style="margin-top:10px; color:var(--muted); font-size:.9rem">
+        Referensi PDF: <code>0101 0100 1000 1101</code> — bandingkan dengan hasil di atas.
+      </p>`;
+  }
+</script>
+</body>
+</html>
